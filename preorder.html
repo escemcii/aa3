@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Pre-Order Form</title>
+<style>
+body {
+  font-family: Arial;
+  background-color: #f4f4f4;
+}
+.container {
+  width: 500px;
+  margin: auto;
+  background: white;
+  padding: 20px;
+  border-radius: 10px;
+  margin-top: 50px;
+  box-shadow: 0 0 10px rgba(0,0,0,0.1);
+}
+input, select {
+  width: 95%;
+  padding: 8px;
+  margin: 8px 0;
+}
+#terms {
+  width: 10%;
+}
+button {
+  padding: 10px;
+  width: 100%;
+  margin-top: 5px;
+  background-color: #4CAF50;
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+.error {
+  color: red;
+  margin-bottom: 10px;
+  min-height: 18px;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+<h2>Science Project Pre-Order</h2>
+<div id="errorMsg" class="error"></div>
+
+<h5>Project H.E.A.R. is a simple and affordable device designed
+ to help deaf and hard-of-hearing students become aware of important 
+ sounds in school. It detects sounds such as alarms, bells, and car horns, 
+ then converts them into vibration and light signals. This allows users to 
+ respond more quickly and stay safe in both everyday situations and emergencies.
+</h5>
+
+<form onsubmit="return handleOrder()">
+<label>Name:</label>
+<input type="text" id="name">
+
+<label>Product:</label>
+<select id="variant">
+<option value="">Select</option>
+<option value="100">250ML (PHP 100)</option>
+<option value="150">350ML (PHP 150)</option>
+</select>
+
+<label>Quantity:</label>
+<input type="number" id="quantity">
+
+<label>Pickup Method:</label>
+<select id="pickup">
+<option value="">Select</option>
+<option value="Delivery">Delivery</option>
+<option value="Meetup">Meetup</option>
+</select>
+
+<label>Address (for delivery only):</label>
+<input type="text" id="address">
+
+<label>
+<input type="checkbox" id="terms"> I accept terms
+</label>
+
+<button type="button" onclick="loadPreviousOrder()">Load Previous Order</button>
+<button type="submit">Submit</button>
+</form>
+</div>
+
+<script>
+// =====================
+// COOKIES
+// =====================
+function setCookie(name, value, maxAge) {
+  let cookieStr = name + "=" + value + ";";
+  if (maxAge > -1) {
+    cookieStr += " max-age=" + maxAge + ";";
+  }
+  cookieStr += " path=/";
+  document.cookie = cookieStr;
+}
+
+function getCookie(name) {
+  let keyEq = name + "=";
+  let cookies = document.cookie.split(";");
+
+  for (let i = 0; i < cookies.length; i++) {
+    let c = cookies[i].trim();
+    if (c.indexOf(keyEq) == 0) {
+      return c.substring(keyEq.length);
+    }
+  }
+  return null;
+}
+
+function deleteCookie(name) {
+  document.cookie = name + "=; max-age=0; path=/";
+}
+
+// =====================
+// LOCAL STORAGE
+// =====================
+function setLocal(key, value) {
+  localStorage.setItem(key, value);
+}
+
+function getLocal(key) {
+  return localStorage.getItem(key);
+}
+
+// =====================
+// MAIN HANDLER
+// =====================
+function handleOrder() {
+  let error = document.getElementById("errorMsg");
+  error.innerHTML = "";
+
+  let name = document.getElementById("name").value;
+  let product = document.getElementById("variant").value;
+  let quantity = document.getElementById("quantity").value;
+  let pickup = document.getElementById("pickup").value;
+  let address = document.getElementById("address").value;
+  let terms = document.getElementById("terms").checked;
+
+  let errors = [];
+
+  if (name == "") errors.push("Name");
+  if (product == "") errors.push("Product");
+  if (quantity == "" || quantity <= 0) errors.push("Quantity must be > 0");
+  if (pickup == "") errors.push("Pickup method");
+  if (!terms) errors.push("Accept terms");
+  if (pickup == "Delivery" && address == "") errors.push("Address required");
+
+  if (errors.length > 0) {
+    error.innerHTML = "Fix: " + errors.join(", ");
+    return false;
+  }
+
+  setCookie("customerName", name, 3600);
+  setLocal("product", product);
+  setLocal("quantity", quantity);
+  setLocal("pickup", pickup);
+  setLocal("address", address);
+
+  window.location.href = "summary.html";
+  return false;
+}
+
+// =====================
+// LOAD PREVIOUS ORDER
+// =====================
+function loadPreviousOrder() {
+  let name = getCookie("customerName");
+  let product = getLocal("product");
+  let quantity = getLocal("quantity");
+  let pickup = getLocal("pickup");
+  let address = getLocal("address");
+
+  if (name == null && product == null) {
+    document.getElementById("errorMsg").innerHTML = "No previous order data";
+    return;
+  }
+
+  document.getElementById("name").value = name || "";
+  document.getElementById("variant").value = product || "";
+  document.getElementById("quantity").value = quantity || "";
+  document.getElementById("pickup").value = pickup || "";
+  document.getElementById("address").value = address || "";
+}
+</script>
+
+</body>
+</html>
